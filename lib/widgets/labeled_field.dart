@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'auth_text_field.dart';
 
 class LabeledField extends StatelessWidget {
   const LabeledField({
@@ -14,32 +15,34 @@ class LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF2A3A48),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Material(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(999),
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: hintText,
-              prefixIcon: Icon(icon, color: const Color(0xFF8FA0B3)),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-            ),
-          ),
-        ),
-      ],
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return AuthTextField(
+      label: label,
+      hintText: hintText,
+      icon: icon,
+      height: 68,
+      radius: 999,
+      labelSpacing: 10,
+      horizontalPadding: 16,
+      iconBadgeSize: 38,
+      iconSize: 20,
+      focusTint: const Color(0xFF4B6B4F),
+      labelStyle: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: isDark ? const Color(0xFFF1F5FB) : const Color(0xFF2A3A48),
+      ),
+      textStyle: TextStyle(
+        color: isDark ? const Color(0xFFF1F5FB) : const Color(0xFF2A3A48),
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+      hintStyle: TextStyle(
+        color: isDark ? const Color(0xFF7F90A4) : const Color(0xFF90A1B6),
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+      ),
     );
   }
 }

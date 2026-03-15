@@ -12,6 +12,7 @@ class WelcomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     const imageUrl =
         'https://lh3.googleusercontent.com/aida-public/AB6AXuB6X2vNsX17V4rl0GSZq8-ZUeMhofjvYqG6G9MVzcYSNH547x5KzC6GrvjZJx6ml_Nc5n0TUyF6P0VECMrycmdUNNOARofj2ELx685DNtoKK86zpb4kOcPB_B8WfxKokIZ2J1B_2a95nC3maHvUL7774oapcT5iwx_OeC4EkaCdwcxBLSZWKkrtxSo_nmaE73wjVMQZJqRAv5La-GxcYfN3eTdBiXUHZ70P7A9cU8OxMT5V3RD970BqZe029kMq1ntL7oLwvDFVgHY';
 
@@ -25,14 +26,14 @@ class WelcomeScreen extends StatelessWidget {
       child: Stack(
         children: [
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0x33000000),
-                  Color(0x55000000),
-                  Color(0x99000000),
+                  isDark ? const Color(0x55111823) : const Color(0x33000000),
+                  isDark ? const Color(0x88111823) : const Color(0x55000000),
+                  isDark ? const Color(0xD9111823) : const Color(0x99000000),
                 ],
               ),
             ),
@@ -46,11 +47,19 @@ class WelcomeScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: (isDark ? const Color(0xFF172230) : Colors.white)
+                          .withValues(alpha: isDark ? 0.42 : 0.2),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withOpacity(0.35)),
+                      border: Border.all(
+                        color: (isDark ? const Color(0xFF2C3A4B) : Colors.white)
+                            .withValues(alpha: isDark ? 0.9 : 0.35),
+                      ),
                     ),
-                    child: const Icon(Icons.accessibility_new, size: 30, color: Colors.white),
+                    child: const Icon(
+                      Icons.accessibility_new,
+                      size: 30,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(height: 18),
                   const Text(
@@ -67,7 +76,9 @@ class WelcomeScreen extends StatelessWidget {
                     height: 4,
                     width: 54,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.6),
+                      color: Colors.white.withValues(
+                        alpha: isDark ? 0.72 : 0.6,
+                      ),
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
@@ -100,7 +111,9 @@ class WelcomeScreen extends StatelessWidget {
                     onPressed: onGetStarted,
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 54),
-                      backgroundColor: Colors.white,
+                      backgroundColor: isDark
+                          ? const Color(0xFF1C2A39)
+                          : Colors.white,
                       foregroundColor: const Color(0xFF4B6B4F),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(999),
@@ -109,7 +122,10 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                     child: const Text(
                       'Get Started',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -118,15 +134,23 @@ class WelcomeScreen extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 54),
                       foregroundColor: Colors.white,
-                      side: BorderSide(color: Colors.white.withOpacity(0.35)),
-                      backgroundColor: Colors.white.withOpacity(0.12),
+                      side: BorderSide(
+                        color: (isDark ? const Color(0xFF3A4A5D) : Colors.white)
+                            .withValues(alpha: isDark ? 1 : 0.35),
+                      ),
+                      backgroundColor:
+                          (isDark ? const Color(0xFF1A2634) : Colors.white)
+                              .withValues(alpha: isDark ? 0.56 : 0.12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),
                     child: const Text(
                       'Log In',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 18),

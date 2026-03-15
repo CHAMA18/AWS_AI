@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../widgets/auth_text_field.dart';
+import 'morning_check_in_screen.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key, required this.onBack});
@@ -7,12 +9,22 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = Color(0xFF8B9CAF);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final background = isDark
+        ? const Color(0xFF111A23)
+        : const Color(0xFFFBF7F1);
+    final surface = isDark ? const Color(0xFF162230) : Colors.white;
+    final divider = isDark ? const Color(0xFF2B394A) : const Color(0xFFE1E7EE);
+    final muted = isDark ? const Color(0xFF8EA0B3) : const Color(0xFF8B9CAF);
     const primary = Color(0xFF4B6B4F);
-    const titleInk = Color(0xFF1E2B36);
+    final bodyInk = isDark ? const Color(0xFF9BAABB) : const Color(0xFF607085);
+    final outlineText = isDark
+        ? const Color(0xFFF1F5FB)
+        : const Color(0xFF2A3A48);
+    final border = isDark ? const Color(0xFF2C3A4B) : const Color(0xFFDFE6EE);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFBF7F1),
+      backgroundColor: background,
       body: SafeArea(
         child: Column(
           children: [
@@ -22,17 +34,34 @@ class LoginScreen extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: onBack,
-                    icon: const Icon(Icons.arrow_back, color: primary, size: 28),
+                    icon: const Icon(
+                      Icons.arrow_back,
+                      color: primary,
+                      size: 28,
+                    ),
                   ),
                   const Spacer(),
                   Container(
                     height: 46,
                     width: 46,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: primary,
                       shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: primary.withValues(
+                            alpha: isDark ? 0.18 : 0.12,
+                          ),
+                          blurRadius: 18,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
-                    child: const Icon(Icons.shield, color: Colors.white, size: 22),
+                    child: const Icon(
+                      Icons.shield,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                   ),
                   const Spacer(),
                   const SizedBox(width: 44),
@@ -63,30 +92,33 @@ class LoginScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 26),
-                    const Text(
+                    Text(
                       'Welcome Back',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w700,
-                        color: titleInk,
+                        color: isDark
+                            ? const Color(0xFFF1F5FB)
+                            : const Color(0xFF1E2B36),
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Sign in to your care dashboard',
-                      style: TextStyle(fontSize: 16, color: Color(0xFF607085)),
+                      style: TextStyle(fontSize: 16, color: bodyInk),
                     ),
                     const SizedBox(height: 26),
-                    const _OutlineField(
+                    _OutlineField(
                       label: 'Email Address',
                       hintText: 'name@example.com',
-                      icon: Icons.mail_outline,
+                      icon: Icons.mail_outline_rounded,
                       labelColor: primary,
+                      keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 18),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
+                      children: [
                         Text(
                           'Password',
                           style: TextStyle(
@@ -109,14 +141,20 @@ class LoginScreen extends StatelessWidget {
                     const _OutlineField(
                       label: '',
                       hintText: '••••••••',
-                      icon: Icons.lock_outline,
+                      icon: Icons.lock_outline_rounded,
                       showEye: true,
                     ),
                     const SizedBox(height: 22),
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(
+                              builder: (_) => const MorningCheckInScreen(),
+                            ),
+                          );
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: primary,
                           foregroundColor: Colors.white,
@@ -125,26 +163,33 @@ class LoginScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           elevation: 6,
-                          shadowColor: const Color(0x334B6B4F),
+                          shadowColor: primary.withValues(alpha: 0.24),
                         ),
                         child: const Text(
                           'Sign In',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 18),
                     Row(
-                      children: const [
-                        Expanded(child: Divider(color: Color(0xFFE1E7EE))),
+                      children: [
+                        Expanded(child: Divider(color: divider)),
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
                             'OR',
-                            style: TextStyle(color: muted, fontSize: 12, letterSpacing: 2),
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 12,
+                              letterSpacing: 2,
+                            ),
                           ),
                         ),
-                        Expanded(child: Divider(color: Color(0xFFE1E7EE))),
+                        Expanded(child: Divider(color: divider)),
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -152,28 +197,30 @@ class LoginScreen extends StatelessWidget {
                       onPressed: () {},
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 54),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
-                        side: const BorderSide(color: Color(0xFFDFE6EE)),
-                        backgroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        side: BorderSide(color: border),
+                        backgroundColor: surface,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: const [
+                        children: [
                           _GoogleMark(),
                           SizedBox(width: 10),
                           Text(
                             'Continue with Google',
-                            style: TextStyle(fontSize: 16, color: Color(0xFF2A3A48)),
+                            style: TextStyle(fontSize: 16, color: outlineText),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 22),
                     RichText(
-                      text: const TextSpan(
+                      text: TextSpan(
                         text: 'New to PresenceKeeper? ',
-                        style: TextStyle(color: Color(0xFF6A7B8E), fontSize: 14),
-                        children: [
+                        style: TextStyle(color: muted, fontSize: 14),
+                        children: const [
                           TextSpan(
                             text: 'Create an account',
                             style: TextStyle(
@@ -201,78 +248,56 @@ class _OutlineField extends StatelessWidget {
     required this.label,
     required this.hintText,
     required this.icon,
-    this.labelColor = const Color(0xFF2A3A48),
+    this.labelColor,
     this.showEye = false,
+    this.keyboardType,
   });
 
   final String label;
   final String hintText;
   final IconData icon;
-  final Color labelColor;
+  final Color? labelColor;
   final bool showEye;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
-    if (label.isNotEmpty) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: labelColor,
-            ),
-          ),
-          const SizedBox(height: 10),
-          _FieldInput(icon: icon, hintText: hintText, showEye: showEye),
-        ],
-      );
-    }
-    return _FieldInput(icon: icon, hintText: hintText, showEye: showEye);
-  }
-}
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-class _FieldInput extends StatelessWidget {
-  const _FieldInput({
-    required this.icon,
-    required this.hintText,
-    required this.showEye,
-  });
-
-  final IconData icon;
-  final String hintText;
-  final bool showEye;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: const Color(0xFFCED8E4)),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: const Color(0xFF8FA0B3)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: hintText,
-                  hintStyle: const TextStyle(color: Color(0xFF9AA8B8)),
-                  border: InputBorder.none,
-                ),
-                style: const TextStyle(color: Color(0xFF2A3A48), fontSize: 16),
-              ),
-            ),
-            if (showEye) const Icon(Icons.visibility, color: Color(0xFF9FB0C1)),
-          ],
-        ),
+    return AuthTextField(
+      label: label,
+      hintText: hintText,
+      icon: icon,
+      keyboardType: keyboardType,
+      textInputAction: showEye ? TextInputAction.done : TextInputAction.next,
+      autofillHints: [
+        if (label == 'Email Address') AutofillHints.email,
+        if (showEye) AutofillHints.password,
+      ],
+      obscureText: showEye,
+      height: 68,
+      radius: 999,
+      labelSpacing: 10,
+      horizontalPadding: 16,
+      iconBadgeSize: 38,
+      iconSize: 20,
+      focusTint: const Color(0xFF4B6B4F),
+      labelStyle: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color:
+            labelColor ??
+            (isDark ? const Color(0xFFF1F5FB) : const Color(0xFF2A3A48)),
+      ),
+      textStyle: TextStyle(
+        color: isDark ? const Color(0xFFF1F5FB) : const Color(0xFF2A3A48),
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+      ),
+      hintStyle: TextStyle(
+        color: isDark ? const Color(0xFF7F90A4) : const Color(0xFF90A1B6),
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
       ),
     );
   }

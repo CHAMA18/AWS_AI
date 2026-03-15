@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
+import '../widgets/auth_text_field.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   const CreateAccountScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const background = Color(0xFFFBF7F1);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final background = isDark
+        ? const Color(0xFF111A23)
+        : const Color(0xFFFBF7F1);
+    final surface = isDark ? const Color(0xFF162230) : background;
+    final shellShadow = isDark
+        ? const Color(0x2E000000)
+        : const Color(0x0A23374A);
+    final titleColor = isDark
+        ? const Color(0xFFF1F5FB)
+        : const Color(0xFF14213A);
+    final bodyColor = isDark
+        ? const Color(0xFF9BAABB)
+        : const Color(0xFF607085);
 
     return Scaffold(
       backgroundColor: background,
@@ -18,74 +32,70 @@ class CreateAccountScreen extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(24, 26, 24, 30),
                 decoration: BoxDecoration(
-                  color: background,
+                  color: surface,
                   borderRadius: BorderRadius.circular(34),
-                  boxShadow: const [
+                  boxShadow: [
                     BoxShadow(
-                      color: Color(0x0A23374A),
+                      color: shellShadow,
                       blurRadius: 30,
                       offset: Offset(0, 12),
                     ),
                   ],
                 ),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _BrandHeader(),
-                    SizedBox(height: 34),
+                    const _BrandHeader(),
+                    const SizedBox(height: 34),
                     Text(
                       'Create Account',
                       style: TextStyle(
                         fontSize: 34,
                         height: 1.08,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF14213A),
+                        color: titleColor,
                       ),
                     ),
-                    SizedBox(height: 18),
+                    const SizedBox(height: 18),
                     Text(
                       'Join a community built on warmth and\nconnection.',
                       style: TextStyle(
                         fontSize: 18,
                         height: 1.55,
-                        color: Color(0xFF607085),
+                        color: bodyColor,
                       ),
                     ),
-                    SizedBox(height: 46),
-                    _FieldBlock(
+                    const SizedBox(height: 46),
+                    const _FieldBlock(
                       label: 'Full Name',
                       hintText: 'Elizabeth Sterling',
-                      icon: Icons.person,
+                      icon: Icons.person_rounded,
+                      textCapitalization: TextCapitalization.words,
                     ),
-                    SizedBox(height: 28),
-                    _FieldBlock(
+                    const SizedBox(height: 28),
+                    const _FieldBlock(
                       label: 'Email Address',
                       hintText: 'elizabeth@example.com',
-                      icon: Icons.email,
+                      icon: Icons.alternate_email_rounded,
+                      keyboardType: TextInputType.emailAddress,
                     ),
-                    SizedBox(height: 28),
-                    _FieldBlock(
+                    const SizedBox(height: 28),
+                    const _FieldBlock(
                       label: 'Password',
                       hintText: '••••••••',
-                      icon: Icons.lock,
-                      trailing: Icon(
-                        Icons.visibility,
-                        color: Color(0xFF96A7BE),
-                        size: 26,
-                      ),
+                      icon: Icons.lock_outline_rounded,
+                      obscureText: true,
                     ),
-                    SizedBox(height: 28),
-                    _TermsRow(),
-                    SizedBox(height: 38),
-                    _PrimaryButton(),
-                    SizedBox(height: 36),
-                    _DividerLabel(),
-                    SizedBox(height: 36),
-                    _GoogleButton(),
-                    SizedBox(height: 44),
-                    Center(
-                      child: _SignInPrompt(),
-                    ),
+                    const SizedBox(height: 28),
+                    const _TermsRow(),
+                    const SizedBox(height: 38),
+                    const _PrimaryButton(),
+                    const SizedBox(height: 36),
+                    const _DividerLabel(),
+                    const SizedBox(height: 36),
+                    const _GoogleButton(),
+                    const SizedBox(height: 44),
+                    const Center(child: _SignInPrompt()),
                   ],
                 ),
               ),
@@ -102,6 +112,8 @@ class _BrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
         Container(
@@ -110,14 +122,23 @@ class _BrandHeader extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFF5A7D59),
             borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(
+                  0xFF5A7D59,
+                ).withValues(alpha: isDark ? 0.18 : 0.12),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
           child: const Icon(Icons.auto_awesome, color: Colors.white, size: 22),
         ),
         const SizedBox(width: 14),
-        const Text(
+        Text(
           'PresenceKeeper',
           style: TextStyle(
-            color: Color(0xFF557453),
+            color: isDark ? const Color(0xFF9EB59A) : const Color(0xFF557453),
             fontSize: 20,
             fontWeight: FontWeight.w700,
           ),
@@ -132,54 +153,59 @@ class _FieldBlock extends StatelessWidget {
     required this.label,
     required this.hintText,
     required this.icon,
-    this.trailing,
+    this.keyboardType,
+    this.textCapitalization = TextCapitalization.none,
+    this.obscureText = false,
   });
 
   final String label;
   final String hintText;
   final IconData icon;
-  final Widget? trailing;
+  final TextInputType? keyboardType;
+  final TextCapitalization textCapitalization;
+  final bool obscureText;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFF1B2944),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Container(
-          height: 92,
-          padding: const EdgeInsets.symmetric(horizontal: 22),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0xFFD8E1EC)),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, color: const Color(0xFF99A9BF), size: 30),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Text(
-                  hintText,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    color: Color(0xFF98A8BE),
-                  ),
-                ),
-              ),
-              trailing ?? const SizedBox.shrink(),
-            ],
-          ),
-        ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return AuthTextField(
+      label: label,
+      hintText: hintText,
+      icon: icon,
+      keyboardType: keyboardType,
+      textCapitalization: textCapitalization,
+      textInputAction: obscureText
+          ? TextInputAction.done
+          : TextInputAction.next,
+      autofillHints: [
+        if (label == 'Full Name') AutofillHints.name,
+        if (label == 'Email Address') AutofillHints.email,
+        if (label == 'Password') AutofillHints.newPassword,
       ],
+      obscureText: obscureText,
+      height: 48,
+      radius: 22,
+      labelSpacing: 12,
+      horizontalPadding: 14,
+      iconBadgeSize: 30,
+      iconSize: 18,
+      focusTint: const Color(0xFF557453),
+      labelStyle: TextStyle(
+        fontSize: 17,
+        fontWeight: FontWeight.w500,
+        color: isDark ? const Color(0xFFF1F5FB) : const Color(0xFF1B2944),
+      ),
+      textStyle: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: isDark ? const Color(0xFFF1F5FB) : const Color(0xFF24354A),
+      ),
+      hintStyle: TextStyle(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        color: isDark ? const Color(0xFF7F90A4) : const Color(0xFF91A2B8),
+      ),
     );
   }
 }
@@ -189,7 +215,9 @@ class _TermsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
@@ -199,9 +227,14 @@ class _TermsRow extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.fromBorderSide(
-                BorderSide(color: Color(0xFFC6D3E3), width: 1.5),
+                BorderSide(
+                  color: isDark
+                      ? const Color(0xFF344556)
+                      : const Color(0xFFC6D3E3),
+                  width: 1.5,
+                ),
               ),
-              color: Colors.white,
+              color: isDark ? const Color(0xFF162230) : Colors.white,
             ),
           ),
         ),
@@ -212,7 +245,9 @@ class _TermsRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: 17,
                 height: 1.45,
-                color: Color(0xFF4F6278),
+                color: isDark
+                    ? const Color(0xFF9BAABB)
+                    : const Color(0xFF4F6278),
               ),
               children: [
                 TextSpan(text: 'I agree to the '),
@@ -239,6 +274,8 @@ class _PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
@@ -251,17 +288,16 @@ class _PrimaryButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(28),
           ),
           elevation: 10,
-          shadowColor: const Color(0x225A7D59),
+          shadowColor: const Color(
+            0xFF5A7D59,
+          ).withValues(alpha: isDark ? 0.26 : 0.14),
         ),
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               'Create Account',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
             SizedBox(width: 14),
             Icon(Icons.arrow_forward, size: 28),
@@ -277,20 +313,32 @@ class _DividerLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Row(
       children: [
-        Expanded(child: Divider(color: Color(0xFFDCE4EF), thickness: 1)),
+        Expanded(
+          child: Divider(
+            color: isDark ? const Color(0xFF2C3A4B) : const Color(0xFFDCE4EF),
+            thickness: 1,
+          ),
+        ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 18),
           child: Text(
             'Or continue with',
             style: TextStyle(
               fontSize: 16,
-              color: Color(0xFF91A1B8),
+              color: isDark ? const Color(0xFF7F90A4) : const Color(0xFF91A1B8),
             ),
           ),
         ),
-        Expanded(child: Divider(color: Color(0xFFDCE4EF), thickness: 1)),
+        Expanded(
+          child: Divider(
+            color: isDark ? const Color(0xFF2C3A4B) : const Color(0xFFDCE4EF),
+            thickness: 1,
+          ),
+        ),
       ],
     );
   }
@@ -301,16 +349,20 @@ class _GoogleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return OutlinedButton(
       onPressed: () {},
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(double.infinity, 92),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        side: BorderSide(
+          color: isDark ? const Color(0xFF2C3A4B) : const Color(0xFFD8E1EC),
         ),
-        side: const BorderSide(color: Color(0xFFD8E1EC)),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF1E2B43),
+        backgroundColor: isDark ? const Color(0xFF162230) : Colors.white,
+        foregroundColor: isDark
+            ? const Color(0xFFF1F5FB)
+            : const Color(0xFF1E2B43),
       ),
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -319,10 +371,7 @@ class _GoogleButton extends StatelessWidget {
           SizedBox(width: 20),
           Text(
             'Sign up with Google',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w500,
-            ),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500),
           ),
         ],
       ),
@@ -364,17 +413,19 @@ class _SignInPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text.rich(
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Text.rich(
       TextSpan(
         style: TextStyle(
           fontSize: 18,
-          color: Color(0xFF556880),
+          color: isDark ? const Color(0xFF9BAABB) : const Color(0xFF556880),
         ),
         children: [
-          TextSpan(text: 'Already have an account? '),
+          const TextSpan(text: 'Already have an account? '),
           TextSpan(
             text: 'Sign In',
-            style: TextStyle(
+            style: const TextStyle(
               color: Color(0xFF557453),
               fontWeight: FontWeight.w700,
             ),
