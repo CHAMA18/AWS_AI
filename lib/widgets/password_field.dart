@@ -1,0 +1,15 @@
+import 'package:flutter/material.dart';
+import 'labeled_field.dart';
+
+class PasswordField extends StatelessWidget {
+  const PasswordField({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const LabeledField(
+      label: 'Password',
+      hintText: '••••••••',
+      icon: Icons.lock,
+    );
+  }
+}
