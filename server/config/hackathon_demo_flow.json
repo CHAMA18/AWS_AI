@@ -1,0 +1,120 @@
+{
+  "name": "leo-hackathon-family-demo",
+  "description": "A controlled family-caregiver demo flow for hackathon presentations.",
+  "steps": [
+    {
+      "id": "family_update",
+      "match": [
+        "give me a quick update on margaret",
+        "quick update on margaret",
+        "update on margaret",
+        "how is margaret",
+        "morning update"
+      ],
+      "reply": "Good morning. Margaret slept well, but her activity is lower than usual this morning. I can help you check in, review her health trends, or send her a gentle message.",
+      "options": [
+        "Check in now",
+        "Review health",
+        "Send message"
+      ],
+      "status": "Update ready",
+      "ssml": "<speak>Good morning. <break time=\"600ms\"/> Margaret slept well, but her activity is lower than usual this morning. <break time=\"700ms\"/> I can help you check in, review her health trends, or send her a gentle message.</speak>"
+    },
+    {
+      "id": "medication_interrupt",
+      "match": [
+        "did she take her medication",
+        "what about her medication",
+        "has she taken her medication",
+        "medication"
+      ],
+      "reply": "Yes. Her morning medication was logged on time today. That is one of the reassuring signs I am seeing.",
+      "options": [
+        "Anything else?",
+        "Review health",
+        "Call her now"
+      ],
+      "status": "Medication clear",
+      "ssml": "<speak>Yes. <break time=\"500ms\"/> Her morning medication was logged on time today. <break time=\"700ms\"/> That is one of the reassuring signs I am seeing.</speak>"
+    },
+    {
+      "id": "caregiver_worry",
+      "match": [
+        "i'm worried",
+        "i am worried",
+        "she sounded tired yesterday",
+        "i am a little worried",
+        "she sounded tired"
+      ],
+      "reply": "That makes sense. When someone you love sounds different, it stays with you. From what I can see, her sleep was strong, but her energy may still be uneven.",
+      "options": [
+        "Send something kind",
+        "Check in now",
+        "Review alerts"
+      ],
+      "status": "Support ready",
+      "ssml": "<speak>That makes sense. <break time=\"600ms\"/> When someone you love sounds different, it stays with you. <break time=\"700ms\"/> From what I can see, her sleep was strong, but her energy may still be uneven.</speak>"
+    },
+    {
+      "id": "draft_message",
+      "match": [
+        "help me send something kind",
+        "send something kind",
+        "help me send a message",
+        "draft a message"
+      ],
+      "reply": "Here is a gentle note you could send: Good morning, Margaret. I was thinking of you and wanted to check how you are feeling today. No pressure, just sending love.",
+      "options": [
+        "Make it warmer",
+        "Send it now",
+        "Shorten it"
+      ],
+      "status": "Draft ready",
+      "ssml": "<speak>Here is a gentle note you could send. <break time=\"600ms\"/> Good morning, Margaret. I was thinking of you and wanted to check how you are feeling today. <break time=\"700ms\"/> No pressure, just sending love.</speak>"
+    },
+    {
+      "id": "refine_message",
+      "match": [
+        "make it warmer",
+        "mention the roses",
+        "make it warmer and mention the roses",
+        "mention roses"
+      ],
+      "reply": "Of course. Try this: Good morning, Margaret. I was thinking of you and your roses today. I hope the morning is treating you gently. Just sending love and checking in when you feel ready.",
+      "options": [
+        "Beautiful",
+        "Call her now",
+        "Send it now"
+      ],
+      "status": "Message refined",
+      "ssml": "<speak>Of course. <break time=\"500ms\"/> Try this. <break time=\"500ms\"/> Good morning, Margaret. I was thinking of you and your roses today. I hope the morning is treating you gently. <break time=\"700ms\"/> Just sending love and checking in when you feel ready.</speak>"
+    },
+    {
+      "id": "start_call",
+      "match": [
+        "call her",
+        "actually call her",
+        "start a call",
+        "open a call"
+      ],
+      "reply": "I can help with that. I am opening the call option now, and I can stay ready afterward to summarize anything important.",
+      "options": [
+        "Open call",
+        "Stay with me",
+        "Summarize later"
+      ],
+      "status": "Call ready",
+      "ssml": "<speak>I can help with that. <break time=\"500ms\"/> I am opening the call option now, and I can stay ready afterward to summarize anything important.</speak>"
+    }
+  ],
+  "fallback": {
+    "reply": "I am Leo. For this demo, I can give you Margaret's update, confirm her medication, help draft a caring message, or prepare a call.",
+    "options": [
+      "Morning update",
+      "Medication",
+      "Draft message"
+    ],
+    "status": "Demo ready",
+    "ssml": "<speak>I am Leo. <break time=\"500ms\"/> For this demo, I can give you Margaret's update, confirm her medication, help draft a caring message, or prepare a call.</speak>"
+  }
+}

@@ -1,8 +1,15 @@
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:speech_to_text/speech_to_text.dart' as stt;
+
+import '../config/gemini_config.dart';
 import '../navigation/post_login_navigation.dart';
+import 'notifications_screen.dart';
+import '../services/voice_reply_service.dart';
 import '../widgets/post_login_bottom_nav.dart';
 import '../widgets/presence_sidebar.dart';
 
@@ -17,6 +24,41 @@ class _MorningCheckInScreenState extends State<MorningCheckInScreen>
     with TickerProviderStateMixin {
   late final AnimationController _pulseController;
   late final AnimationController _rotationController;
+  final stt.SpeechToText _speech = stt.SpeechToText();
+  final VoiceReplyService _voiceReplyService = createVoiceReplyService();
+
+  String _questionText =
+      'Good morning, Eleanor. I\'m Leo, your companion. I remember your knee was bothering you yesterday. How is it feeling today?';
+  String _statusText = 'Tap the microphone to answer with your voice.';
+  String _recognizedText = '';
+  String _lastSubmittedTranscript = '';
+  String _spokenReply = '';
+  final List<_ConversationTurn> _conversation = [
+    const _ConversationTurn(
+      speaker: 'assistant',
+      text:
+          'Good morning, Eleanor. I\'m Leo, your companion. I remember your knee was bothering you yesterday. How is it feeling today?',
+    ),
+  ];
+  bool _isListening = false;
+  bool _speechReady = false;
+  bool _isSendingToGemini = false;
+  bool _isSpeaking = false;
+  bool _ttsReady = false;
+  List<_CheckInOption> _responseOptions = const [
+    _CheckInOption(
+      label: 'It feels better',
+      icon: Icons.sentiment_satisfied_alt_rounded,
+    ),
+    _CheckInOption(
+      label: 'Still a bit sore',
+      icon: Icons.sentiment_neutral_rounded,
+    ),
+    _CheckInOption(
+      label: 'It hurts a lot',
+      icon: Icons.sentiment_very_dissatisfied_rounded,
+    ),
+  ];
 
   @override
   void initState() {
@@ -29,13 +71,344 @@ class _MorningCheckInScreenState extends State<MorningCheckInScreen>
       vsync: this,
       duration: const Duration(seconds: 12),
     )..repeat();
+    _prepareSpeech();
+    _prepareTts();
   }
 
   @override
   void dispose() {
+    _speech.stop();
+    _voiceReplyService.stop();
     _pulseController.dispose();
     _rotationController.dispose();
     super.dispose();
+  }
+
+  Future<void> _prepareTts() async {
+    await _voiceReplyService.initialize(
+      onStart: () {
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          _isSpeaking = true;
+          _statusText = 'Leo is speaking...';
+        });
+      },
+      onComplete: () {
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          _isSpeaking = false;
+          _statusText = 'Voice response captured.';
+        });
+      },
+      onCancel: () {
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          _isSpeaking = false;
+        });
+      },
+      onError: (message) {
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          _isSpeaking = false;
+          _statusText = message;
+        });
+      },
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _ttsReady = _voiceReplyService.isAvailable;
+    });
+  }
+
+  Future<void> _prepareSpeech() async {
+    final speechReady = await _speech.initialize(
+      onStatus: _handleSpeechStatus,
+      onError: (error) {
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          _isListening = false;
+          _statusText = 'Microphone error: ${error.errorMsg}';
+        });
+      },
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _speechReady = speechReady;
+      if (!speechReady) {
+        _statusText = 'Speech recognition is not available on this device.';
+      }
+    });
+  }
+
+  void _handleSpeechStatus(String status) {
+    if (!mounted) {
+      return;
+    }
+
+    final lowerStatus = status.toLowerCase();
+
+    if (lowerStatus == 'listening') {
+      setState(() {
+        _isListening = true;
+        _statusText = 'Listening... speak now.';
+      });
+      return;
+    }
+
+    if (lowerStatus == 'done' || lowerStatus == 'notlistening') {
+      setState(() {
+        _isListening = false;
+      });
+
+      final transcript = _recognizedText.trim();
+
+      if (transcript.isNotEmpty && transcript != _lastSubmittedTranscript) {
+        _submitUserInput(transcript, source: 'voice');
+      } else if (mounted) {
+        setState(() {
+          _statusText = 'I did not catch that. Tap the microphone and try again.';
+        });
+      }
+    }
+  }
+
+  Future<void> _toggleListening() async {
+    if (_isSendingToGemini) {
+      return;
+    }
+
+    if (_isSpeaking) {
+      await _voiceReplyService.stop();
+    }
+
+    if (_isListening) {
+      await _speech.stop();
+      return;
+    }
+
+    if (!_speechReady) {
+      await _prepareSpeech();
+      if (!_speechReady) {
+        return;
+      }
+    }
+
+    setState(() {
+      _recognizedText = '';
+      _lastSubmittedTranscript = '';
+      _statusText = 'Listening... speak now.';
+    });
+
+    await _speech.listen(
+      listenMode: stt.ListenMode.confirmation,
+      partialResults: true,
+      onResult: (result) {
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          _recognizedText = result.recognizedWords;
+          _isListening = !result.finalResult;
+          _statusText = result.recognizedWords.trim().isEmpty
+              ? 'Listening... speak now.'
+              : 'Heard: ${result.recognizedWords.trim()}';
+        });
+
+        final transcript = result.recognizedWords.trim();
+        if (result.finalResult &&
+            transcript.isNotEmpty &&
+            transcript != _lastSubmittedTranscript) {
+          _submitUserInput(transcript, source: 'voice');
+        }
+      },
+    );
+  }
+
+  Future<void> _submitUserInput(
+    String input, {
+    required String source,
+  }) async {
+    final trimmed = input.trim();
+    if (_isSendingToGemini || !GeminiConfig.isConfigured || trimmed.isEmpty) {
+      return;
+    }
+
+    if (_isSpeaking) {
+      await _voiceReplyService.stop();
+    }
+
+    final nextConversation = List<_ConversationTurn>.from(_conversation)
+      ..add(_ConversationTurn(speaker: 'user', text: trimmed));
+
+    setState(() {
+      _isListening = false;
+      _isSendingToGemini = true;
+      _lastSubmittedTranscript = trimmed;
+      _recognizedText = source == 'voice' ? trimmed : '';
+      _statusText = source == 'voice'
+          ? 'Thinking about your response...'
+          : 'Leo is responding...';
+      _conversation
+        ..clear()
+        ..addAll(nextConversation);
+    });
+
+    final body = jsonEncode({
+      'conversation': nextConversation
+          .map(
+            (turn) => {
+              'speaker': turn.speaker,
+              'text': turn.text,
+            },
+          )
+          .toList(),
+      'profile': {
+        'name': 'Eleanor',
+        'care_notes': [
+          'Morning check-in experience',
+          'Older adult care companion',
+          'Use concise, reassuring spoken responses',
+        ],
+      },
+      'source': source,
+      'current_screen': 'home_dashboard',
+    });
+
+    try {
+      final response = await http.post(
+        Uri.parse(GeminiConfig.agentRespondEndpoint),
+        headers: const {'Content-Type': 'application/json'},
+        body: body,
+      );
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception('Gemini request failed with ${response.statusCode}');
+      }
+
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final options = (decoded['options'] as List<dynamic>? ?? [])
+          .whereType<String>()
+          .take(3)
+          .toList();
+      final liveStatus = (decoded['status'] as String?)?.trim();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        final reply = (decoded['reply'] as String?)?.trim();
+        _questionText = reply?.isNotEmpty == true ? reply! : _questionText;
+        _spokenReply = _questionText;
+        _responseOptions = _buildOptionsFromGemini(options);
+        _statusText = liveStatus?.isNotEmpty == true
+            ? liveStatus!
+            : 'Voice response captured.';
+        _conversation.add(
+          _ConversationTurn(speaker: 'assistant', text: _questionText),
+        );
+      });
+      await _speakReply(_spokenReply);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _questionText = 'I heard "$trimmed". Tell me a little more about that.';
+        _spokenReply = _questionText;
+        _responseOptions = const [
+          _CheckInOption(
+            label: 'That is right',
+            icon: Icons.check_circle_outline_rounded,
+          ),
+          _CheckInOption(
+            label: 'Add more detail',
+            icon: Icons.edit_note_rounded,
+          ),
+          _CheckInOption(
+            label: 'Need some help',
+            icon: Icons.support_agent_rounded,
+          ),
+        ];
+        _statusText = 'Voice response captured.';
+        _conversation.add(
+          _ConversationTurn(speaker: 'assistant', text: _questionText),
+        );
+      });
+      await _speakReply(_spokenReply);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSendingToGemini = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _speakReply(String message) async {
+    if (!_ttsReady || message.trim().isEmpty) {
+      return;
+    }
+
+    await _voiceReplyService.stop();
+    await _voiceReplyService.speak(message);
+  }
+
+  List<_CheckInOption> _buildOptionsFromGemini(List<String> options) {
+    const fallback = [
+      _CheckInOption(
+        label: 'That is right',
+        icon: Icons.check_circle_outline_rounded,
+      ),
+      _CheckInOption(
+        label: 'Add more detail',
+        icon: Icons.edit_note_rounded,
+      ),
+      _CheckInOption(
+        label: 'Need some help',
+        icon: Icons.support_agent_rounded,
+      ),
+    ];
+
+    if (options.length < 3) {
+      return fallback;
+    }
+
+    const icons = [
+      Icons.check_circle_outline_rounded,
+      Icons.chat_bubble_outline_rounded,
+      Icons.support_agent_rounded,
+    ];
+
+    return List<_CheckInOption>.generate(
+      3,
+      (index) => _CheckInOption(label: options[index], icon: icons[index]),
+    );
   }
 
   @override
@@ -104,86 +477,6 @@ class _MorningCheckInScreenState extends State<MorningCheckInScreen>
                 ),
                 child: Stack(
                   children: [
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: SafeArea(
-                        bottom: false,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(24),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? const Color(0x66162230)
-                                      : Colors.white.withValues(alpha: 0.4),
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    _TopBarButton(
-                                      icon: Icons.menu_rounded,
-                                      iconColor: isDark
-                                          ? const Color(0xFFF1F5FB)
-                                          : const Color(0xFF334155),
-                                      onTap: () {
-                                        showPresenceSidebar(
-                                          context,
-                                          activeTab: PostLoginTab.home,
-                                          onHomeTap: () =>
-                                              navigateToPostLoginTab(
-                                                context,
-                                                PostLoginTab.home,
-                                              ),
-                                          onHealthTap: () =>
-                                              navigateToPostLoginTab(
-                                                context,
-                                                PostLoginTab.health,
-                                              ),
-                                          onMemoryTap: () =>
-                                              navigateToPostLoginTab(
-                                                context,
-                                                PostLoginTab.memory,
-                                              ),
-                                          onFamilyTap: () =>
-                                              navigateToPostLoginTab(
-                                                context,
-                                                PostLoginTab.family,
-                                              ),
-                                        );
-                                      },
-                                    ),
-                                    _TopBarButton(
-                                      icon: Icons.notifications_none_rounded,
-                                      iconColor: primary,
-                                      backgroundColor: isDark
-                                          ? const Color(0x99213142)
-                                          : Colors.white.withValues(alpha: 0.6),
-                                      borderColor: isDark
-                                          ? const Color(0xFF314256)
-                                          : Colors.white.withValues(
-                                              alpha: 0.45,
-                                            ),
-                                      onTap: () {},
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                     Positioned.fill(
                       child: SafeArea(
                         child: SingleChildScrollView(
@@ -330,42 +623,177 @@ class _MorningCheckInScreenState extends State<MorningCheckInScreen>
                                   color: textDark,
                                 ),
                               ),
+                              const SizedBox(height: 12),
+                              _AgentStatePill(
+                                isListening: _isListening,
+                                isThinking: _isSendingToGemini,
+                                isSpeaking: _isSpeaking,
+                                primary: primary,
+                                isDark: isDark,
+                              ),
                               const SizedBox(height: 16),
                               SizedBox(
                                 width: 292,
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      _questionText,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 21,
+                                        height: 1.45,
+                                        fontWeight: FontWeight.w600,
+                                        color: textMuted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 14),
+                                    _VoiceReplyControl(
+                                      isSpeaking: _isSpeaking,
+                                      canReplay: _spokenReply.trim().isNotEmpty,
+                                      onTap: () {
+                                        if (_spokenReply.trim().isEmpty) {
+                                          return;
+                                        }
+                                        _speakReply(_spokenReply);
+                                      },
+                                      primary: primary,
+                                      isDark: isDark,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: 312,
                                 child: Text(
-                                  'I remember your knee was bothering you yesterday. How is it feeling today?',
+                                  _statusText,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    fontSize: 21,
-                                    height: 1.45,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                    height: 1.4,
+                                    fontWeight: FontWeight.w500,
                                     color: textMuted,
                                   ),
                                 ),
                               ),
+                              if (_recognizedText.trim().isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? const Color(0x22162230)
+                                        : Colors.white.withValues(alpha: 0.75),
+                                    borderRadius: BorderRadius.circular(18),
+                                    border: Border.all(color: cardBorder),
+                                  ),
+                                  child: Text(
+                                    '"${_recognizedText.trim()}"',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      height: 1.4,
+                                      color: textDark,
+                                    ),
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: 34),
-                              _ResponseCard(
-                                label: 'It feels better',
-                                icon: Icons.sentiment_satisfied_alt_rounded,
-                                borderColor: cardBorder,
-                                shadowColor: cardShadow,
-                              ),
-                              const SizedBox(height: 14),
-                              _ResponseCard(
-                                label: 'Still a bit sore',
-                                icon: Icons.sentiment_neutral_rounded,
-                                borderColor: cardBorder,
-                                shadowColor: cardShadow,
-                              ),
-                              const SizedBox(height: 14),
-                              _ResponseCard(
-                                label: 'It hurts a lot',
-                                icon: Icons.sentiment_very_dissatisfied_rounded,
-                                borderColor: cardBorder,
-                                shadowColor: cardShadow,
-                              ),
+                              for (var index = 0; index < _responseOptions.length; index++) ...[
+                                _ResponseCard(
+                                  label: _responseOptions[index].label,
+                                  icon: _responseOptions[index].icon,
+                                  borderColor: cardBorder,
+                                  shadowColor: cardShadow,
+                                  onTap: () => _submitUserInput(
+                                    _responseOptions[index].label,
+                                    source: 'tap',
+                                  ),
+                                ),
+                                if (index != _responseOptions.length - 1)
+                                  const SizedBox(height: 14),
+                              ],
                             ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(24),
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0x66162230)
+                                      : Colors.white.withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(24),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    _TopBarButton(
+                                      icon: Icons.menu_rounded,
+                                      iconColor: isDark
+                                          ? const Color(0xFFF1F5FB)
+                                          : const Color(0xFF334155),
+                                      onTap: () {
+                                        showPresenceSidebar(
+                                          context,
+                                          activeTab: PostLoginTab.home,
+                                          onHomeTap: () =>
+                                              navigateToPostLoginTab(
+                                                context,
+                                                PostLoginTab.home,
+                                              ),
+                                          onHealthTap: () =>
+                                              navigateToPostLoginTab(
+                                                context,
+                                                PostLoginTab.health,
+                                              ),
+                                          onMemoryTap: () =>
+                                              navigateToPostLoginTab(
+                                                context,
+                                                PostLoginTab.memory,
+                                              ),
+                                          onFamilyTap: () =>
+                                              Navigator.of(context).pop(),
+                                        );
+                                      },
+                                    ),
+                                    _TopBarButton(
+                                      icon: Icons.notifications_none_rounded,
+                                      iconColor: primary,
+                                      backgroundColor: isDark
+                                          ? const Color(0x99213142)
+                                          : Colors.white.withValues(alpha: 0.6),
+                                      borderColor: isDark
+                                          ? const Color(0xFF314256)
+                                          : Colors.white.withValues(
+                                              alpha: 0.45,
+                                            ),
+                                      onTap: () => NotificationsScreen.open(context),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -373,7 +801,12 @@ class _MorningCheckInScreenState extends State<MorningCheckInScreen>
                     Positioned(
                       right: 8,
                       bottom: 86,
-                      child: _AnimatedMicButton(color: primary, onTap: () {}),
+                      child: _AnimatedMicButton(
+                        color: primary,
+                        isListening: _isListening,
+                        isBusy: _isSendingToGemini,
+                        onTap: _toggleListening,
+                      ),
                     ),
                     Positioned(
                       left: 0,
@@ -389,10 +822,7 @@ class _MorningCheckInScreenState extends State<MorningCheckInScreen>
                           context,
                           PostLoginTab.memory,
                         ),
-                        onFamilyTap: () => navigateToPostLoginTab(
-                          context,
-                          PostLoginTab.family,
-                        ),
+                        onFamilyTap: () {},
                       ),
                     ),
                   ],
@@ -444,13 +874,157 @@ class _TopBarButton extends StatelessWidget {
 }
 
 class _AnimatedMicButton extends StatefulWidget {
-  const _AnimatedMicButton({required this.color, required this.onTap});
+  const _AnimatedMicButton({
+    required this.color,
+    required this.onTap,
+    required this.isListening,
+    required this.isBusy,
+  });
 
   final Color color;
   final VoidCallback onTap;
+  final bool isListening;
+  final bool isBusy;
 
   @override
   State<_AnimatedMicButton> createState() => _AnimatedMicButtonState();
+}
+
+class _VoiceReplyControl extends StatelessWidget {
+  const _VoiceReplyControl({
+    required this.isSpeaking,
+    required this.canReplay,
+    required this.onTap,
+    required this.primary,
+    required this.isDark,
+  });
+
+  final bool isSpeaking;
+  final bool canReplay;
+  final VoidCallback onTap;
+  final Color primary;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = isDark
+        ? const Color(0xFF162230).withValues(alpha: 0.82)
+        : Colors.white.withValues(alpha: 0.78);
+    final border = isDark
+        ? const Color(0xFF314256)
+        : const Color(0xFFDCE7D7);
+    final labelColor = canReplay
+        ? primary
+        : (isDark ? const Color(0xFF7F93AA) : const Color(0xFF94A3B8));
+
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 180),
+      opacity: canReplay ? 1 : 0.7,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: canReplay ? onTap : null,
+          borderRadius: BorderRadius.circular(999),
+          child: Ink(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.14 : 0.05),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  isSpeaking ? Icons.volume_up_rounded : Icons.play_circle_rounded,
+                  size: 18,
+                  color: labelColor,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isSpeaking ? 'Speaking reply' : 'Play Gemini reply',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: labelColor,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AgentStatePill extends StatelessWidget {
+  const _AgentStatePill({
+    required this.isListening,
+    required this.isThinking,
+    required this.isSpeaking,
+    required this.primary,
+    required this.isDark,
+  });
+
+  final bool isListening;
+  final bool isThinking;
+  final bool isSpeaking;
+  final Color primary;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    String label = 'Ready for you';
+    IconData icon = Icons.waving_hand_rounded;
+
+    if (isListening) {
+      label = 'Listening live';
+      icon = Icons.graphic_eq_rounded;
+    } else if (isThinking) {
+      label = 'Thinking';
+      icon = Icons.auto_awesome_rounded;
+    } else if (isSpeaking) {
+      label = 'Speaking';
+      icon = Icons.volume_up_rounded;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: (isDark ? const Color(0xFF162230) : Colors.white).withValues(
+          alpha: isDark ? 0.82 : 0.8,
+        ),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: primary.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: primary),
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: primary,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _AnimatedMicButtonState extends State<_AnimatedMicButton>
@@ -600,8 +1174,12 @@ class _AnimatedMicButtonState extends State<_AnimatedMicButton>
                             ),
                             Transform.scale(
                               scale: iconScale,
-                              child: const Icon(
-                                Icons.mic_none_rounded,
+                              child: Icon(
+                                widget.isBusy
+                                    ? Icons.hourglass_top_rounded
+                                    : widget.isListening
+                                    ? Icons.mic_rounded
+                                    : Icons.mic_none_rounded,
                                 size: 38,
                                 color: Colors.white,
                               ),
@@ -717,15 +1295,31 @@ class _ResponseCard extends StatefulWidget {
     required this.icon,
     required this.borderColor,
     required this.shadowColor,
+    required this.onTap,
   });
 
   final String label;
   final IconData icon;
   final Color borderColor;
   final Color shadowColor;
+  final VoidCallback onTap;
 
   @override
   State<_ResponseCard> createState() => _ResponseCardState();
+}
+
+class _CheckInOption {
+  const _CheckInOption({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+}
+
+class _ConversationTurn {
+  const _ConversationTurn({required this.speaker, required this.text});
+
+  final String speaker;
+  final String text;
 }
 
 class _ResponseCardState extends State<_ResponseCard> {
@@ -751,8 +1345,11 @@ class _ResponseCardState extends State<_ResponseCard> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         curve: Curves.easeOutCubic,
-        transform: Matrix4.identity()
-          ..translateByDouble(0.0, _hovered ? -2.0 : 0.0, 0.0, 1.0),
+        transform: Matrix4.translationValues(
+          0,
+          _hovered ? -2.0 : 0.0,
+          0,
+        ),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
@@ -767,7 +1364,7 @@ class _ResponseCardState extends State<_ResponseCard> {
           color: cardColor,
           borderRadius: BorderRadius.circular(24),
           child: InkWell(
-            onTap: () {},
+            onTap: widget.onTap,
             borderRadius: BorderRadius.circular(24),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),

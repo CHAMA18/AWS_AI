@@ -1,0 +1,12 @@
+.git
+.gitignore
+README.md
+node_modules
+server
+android
+ios
+macos
+linux
+windows
+test
+build

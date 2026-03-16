@@ -1,0 +1,15 @@
+{
+  "name": "presencekeeper-gemini-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check index.js && node --check services/google_cloud_auth.js && node --check services/firestore_memory_store.js && node --check services/presencekeeper_tools.js && node --check services/vertex_ai.js && node --check services/voice_services.js",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

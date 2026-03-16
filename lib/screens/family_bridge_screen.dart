@@ -1,33 +1,69 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import '../navigation/post_login_navigation.dart';
-import '../widgets/post_login_bottom_nav.dart';
+import '../navigation/presence_page_route.dart';
+import '../widgets/gemini_assistant_launcher.dart';
 import '../widgets/presence_sidebar.dart';
+import '../widgets/post_login_bottom_nav.dart';
+import 'family_gemini_screen.dart';
+import 'family_health_analytics_screen.dart';
+import 'family_memories_screen.dart';
+import 'family_messages_screen.dart';
+import 'notifications_screen.dart';
+import 'video_call_screen.dart';
 
 class FamilyBridgeScreen extends StatelessWidget {
   const FamilyBridgeScreen({super.key});
+
+  void _openHealthAnalytics(BuildContext context) {
+    Navigator.of(context).push(
+      PresencePageRoute<void>(
+        child: const FamilyHealthAnalyticsScreen(),
+      ),
+    );
+  }
+
+  void _openMessages(BuildContext context) {
+    Navigator.of(context).push(
+      PresencePageRoute<void>(
+        child: const FamilyMessagesScreen(),
+      ),
+    );
+  }
+
+  void _openMemories(BuildContext context) {
+    Navigator.of(context).push(
+      PresencePageRoute<void>(
+        child: const FamilyMemoriesScreen(),
+      ),
+    );
+  }
+
+  void _openGemini(BuildContext context) {
+    Navigator.of(context).push(
+      PresencePageRoute<void>(
+        child: const FamilyGeminiScreen(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final background = isDark
         ? const Color(0xFF111A23)
-        : const Color(0xFFF5F7F8);
-    const sage = Color(0xFF86A38E);
-    final warmSage = isDark ? const Color(0xFF2A394A) : const Color(0xFFE9ECE6);
-    const primary = Color(0xFF0F6DF0);
+        : const Color(0xFFFDFBF7);
     final shellBorder = isDark
         ? const Color(0xFF2B394A)
-        : const Color(0xFFF1F5F9);
+        : const Color(0xFFF1F0EA);
     final titleColor = isDark
         ? const Color(0xFFF1F5FB)
-        : const Color(0xFF111827);
-    final mutedColor = isDark
-        ? const Color(0xFF7F93AA)
-        : const Color(0xFF94A3B8);
-    final cardShadow = isDark
-        ? const Color(0x26000000)
-        : const Color(0x2686A38E);
+        : const Color(0xFF2F3630);
+    const primary = Color(0xFF6B8E7B);
+    const amberSoft = Color(0xFFD99C52);
+    const blueMuted = Color(0xFF7895A2);
 
     return Scaffold(
       backgroundColor: background,
@@ -50,402 +86,339 @@ class FamilyBridgeScreen extends StatelessWidget {
               child: Stack(
                 children: [
                   Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            isDark
+                                ? const Color(0xFF182433)
+                                : const Color(0xFFFDFBF7),
+                            isDark
+                                ? const Color(0xFF111A23)
+                                : const Color(0xFFF7F6F0),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
                     child: SafeArea(
                       child: Column(
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                            child: Row(
-                              children: [
-                                PresenceSidebarMenuButton(
-                                  onTap: () {
-                                    showPresenceSidebar(
-                                      context,
-                                      activeTab: PostLoginTab.family,
-                                      onHomeTap: () => navigateToPostLoginTab(
-                                        context,
-                                        PostLoginTab.home,
-                                      ),
-                                      onHealthTap: () => navigateToPostLoginTab(
-                                        context,
-                                        PostLoginTab.health,
-                                      ),
-                                      onMemoryTap: () => navigateToPostLoginTab(
-                                        context,
-                                        PostLoginTab.memory,
-                                      ),
-                                      onFamilyTap: () => navigateToPostLoginTab(
-                                        context,
-                                        PostLoginTab.family,
-                                      ),
-                                    );
-                                  },
-                                  iconColor: sage,
-                                  iconSize: 32,
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    'Family Bridge',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      fontStyle: FontStyle.italic,
-                                      color: titleColor,
+                          ClipRect(
+                            child: BackdropFilter(
+                              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                              child: Container(
+                                padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+                                color: background.withValues(alpha: 0.82),
+                                child: Row(
+                                  children: [
+                                    PresenceSidebarMenuButton(
+                                      onTap: () {
+                                        showPresenceSidebar(
+                                          context,
+                                          activeTab: PostLoginTab.family,
+                                          onHomeTap: () => navigateToPostLoginTab(
+                                            context,
+                                            PostLoginTab.home,
+                                          ),
+                                          onHealthTap: () =>
+                                              _openHealthAnalytics(context),
+                                          onMemoryTap: () => _openMemories(context),
+                                          onFamilyTap: () => navigateToPostLoginTab(
+                                            context,
+                                            PostLoginTab.family,
+                                          ),
+                                        );
+                                      },
+                                      iconColor: primary,
+                                      icon: Icons.menu_rounded,
+                                      size: 48,
+                                      iconSize: 30,
                                     ),
-                                  ),
+                                    Expanded(
+                                      child: Text(
+                                        'Insights',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w700,
+                                          color: titleColor,
+                                        ),
+                                      ),
+                                    ),
+                                    _TopCircleButton(
+                                      icon: Icons.notifications_none_rounded,
+                                      iconColor: titleColor,
+                                      dotColor: amberSoft,
+                                      onTap: () => NotificationsScreen.open(context),
+                                    ),
+                                  ],
                                 ),
-                                _FamilyCircleButton(
-                                  icon: Icons.notifications_none_rounded,
-                                  iconColor: sage,
-                                  onTap: () {},
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                           Expanded(
                             child: SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(
-                                24,
-                                18,
-                                24,
-                                148,
-                              ),
+                              padding: const EdgeInsets.fromLTRB(20, 18, 20, 126),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: isDark
+                                            ? const [
+                                                Color(0xFF213142),
+                                                Color(0xFF162230),
+                                              ]
+                                            : const [
+                                                Color(0xFFFDFBF7),
+                                                Color(0xFFE8EBE6),
+                                              ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(30),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: isDark ? 0.08 : 0.65,
+                                        ),
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: isDark
+                                              ? const Color(0x22000000)
+                                              : const Color(0x120F172A),
+                                          blurRadius: 26,
+                                          offset: const Offset(0, 14),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Stack(
+                                          children: [
+                                            Container(
+                                              height: 96,
+                                              width: 96,
+                                              padding: const EdgeInsets.all(3),
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: Colors.white,
+                                                  width: 3,
+                                                ),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: Color(0x180F172A),
+                                                    blurRadius: 18,
+                                                    offset: Offset(0, 8),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: const CircleAvatar(
+                                                backgroundImage: NetworkImage(
+                                                  'https://lh3.googleusercontent.com/aida-public/AB6AXuCNc8l2F3tZqfC3MKkDu8XPzfzw05Yr9lv8vIJTrrZC13bXyrs3Yi0CQXBOu85JFgEaVYyIv-0IFtlOthPHcxIiFFdRtHxhA1rWKOurAPj4K8D8huj0-sJFlygsazNRDsAsyi_dwUDMKATXrOi4blZVKilIICvO_8xOoBqRaCsQYHdsdbCNNl1PraNHA3XmU8LKNV8W7Tvwc9PiohN9fLNbiJ20DZLZ-BGmRMuHwv0f9ViJQBBptbCooog52_jOtBOp2yWWlaax1q0',
+                                                ),
+                                              ),
+                                            ),
+                                            Positioned(
+                                              right: 4,
+                                              bottom: 4,
+                                              child: Container(
+                                                height: 20,
+                                                width: 20,
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFF82B388),
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                    color: Colors.white,
+                                                    width: 3,
+                                                  ),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: Color(0x4482B388),
+                                                      blurRadius: 8,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 18),
+                                        Text(
+                                          'Margaret Roberts',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: 28,
+                                            fontWeight: FontWeight.w700,
+                                            color: titleColor,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'Good Morning',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: titleColor.withValues(alpha: 0.82),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 8,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(
+                                              alpha: isDark ? 0.08 : 0.56,
+                                            ),
+                                            borderRadius: BorderRadius.circular(999),
+                                            border: Border.all(
+                                              color: Colors.white.withValues(
+                                                alpha: isDark ? 0.12 : 0.8,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.sync_rounded,
+                                                size: 14,
+                                                color: isDark
+                                                    ? const Color(0xFF96A7B9)
+                                                    : const Color(0xFF5D6B78),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Text(
+                                                'Last updated: 10 mins ago',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: isDark
+                                                      ? const Color(0xFF96A7B9)
+                                                      : const Color(0xFF5D6B78),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 28),
                                   Row(
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          'FAMILY CIRCLE',
+                                          'Alerts & Insights',
                                           style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: 1.8,
-                                            color: mutedColor,
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w700,
+                                            color: titleColor,
                                           ),
                                         ),
                                       ),
                                       TextButton(
                                         onPressed: () {},
                                         style: TextButton.styleFrom(
-                                          minimumSize: Size.zero,
+                                          foregroundColor: primary,
                                           padding: EdgeInsets.zero,
                                           tapTargetSize:
                                               MaterialTapTargetSize.shrinkWrap,
-                                          foregroundColor: sage,
                                         ),
                                         child: const Text(
-                                          'ADD MEMBER',
+                                          'View All',
                                           style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w800,
-                                            letterSpacing: 1,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
                                           ),
                                         ),
                                       ),
                                     ],
-                                  ),
-                                  const SizedBox(height: 14),
-                                  SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    padding: const EdgeInsets.only(bottom: 4),
-                                    child: const Row(
-                                      children: [
-                                        _FamilyMemberAvatar(
-                                          name: 'Sarah',
-                                          imageUrl:
-                                              'https://lh3.googleusercontent.com/aida-public/AB6AXuBieh8Rx5hhGrNgXfbTjpiG_xoctCTVc_GqGPHjc_1bno38ml01Kvqexidw-mfwHj9KCuRFx16B0gFhvZa6PSwE6gzrZVL1H0SbiMoCmZIWTHxeg7aV8siQRWbHz9r9ul_1cdp5SSpMEJoT6i4IYXHX83EbvFFttDBlVFarLCgUEFO6GKUgh0I_OsT2UJiRrmEp2B1GACcwVfYVGmwhUCUFWv93bkEOMR06ZQykZKS9tsNOldtFdNEA3r6UsGV8sTZsRHtRUf1qMiM',
-                                          online: true,
-                                          highlighted: true,
-                                        ),
-                                        SizedBox(width: 20),
-                                        _FamilyMemberAvatar(
-                                          name: 'Michael',
-                                          imageUrl:
-                                              'https://lh3.googleusercontent.com/aida-public/AB6AXuDJezMhJdpUBPWNcMAkLbpliKBUsecL8RG5cRBJAgquDzmw3X31oMZs3VNsb9UdnmVDqsRxFhSY_65EsvludtZpdPb6L4T0kUYVFwKMOmvsuyJuHG1VW85VGR4FLpGwuqDvYFnPDPCB45sp7gpLSovWwkThW_j-xIFL3UHjZ61G6xgevyBQZ2u7P9sTw46uGc18ptZ0aASq6YldttrKfm0FlxAhk20Y2_mPjCIrsXFxM28rqKq_LhmrDqc7duzs8-CH5BHLCO1wMu8',
-                                          online: true,
-                                        ),
-                                        SizedBox(width: 20),
-                                        _FamilyMemberAvatar(
-                                          name: 'Leo',
-                                          imageUrl:
-                                              'https://lh3.googleusercontent.com/aida-public/AB6AXuA4KhAOcsWy8GWGLtVkHu8tgVzVxmLRxuhaWpAysQ4PpbdWQ-AciuQyPpHWx5AFhL946rcMC1Y1ojCsQqVVqW6sdNJz6vjUTZ2kgu5bhKFHsuOwNlQgli_GNLe4o6_mpZ97iU55id7Of1e9ZZfaPMU6rYk3jqLwcYEJAR9VjnqwkZhLc8tKvAhhrvLRe9XcYZBCHas2g12vVTeIgBcESPi3fPhJgcl2OiWs47x-bFJPKdfWCo2erfRZtg5I4OrhkaFzmaVDzZ0LDho',
-                                        ),
-                                        SizedBox(width: 20),
-                                        _FamilyMemberAvatar(
-                                          name: 'Emma',
-                                          imageUrl:
-                                              'https://lh3.googleusercontent.com/aida-public/AB6AXuAiVaAMtUN4fiEymUNB8Vs0h7jEWfU2KBW46D-VyFxQ8BvnR36hom1w9zQ8c2LVAWPKdW8VVllPCzlhy43ZBwomMs4X9FS3U6fsobJR9Lg99t6BqlfjjrERTvJsSjF5C8MrqXSXN6SjpIV2jantz9i1rrZqvmvYgigKJrAAxwvzs45DH0nHEMbWDsezzbZeJkqbz70psuw-jmp3gAjQZuHpcLL_qOnmGBhOT5P4DLEmodThTNR61ytwRSnISPUqUpwXsMWSs9_vhy0',
-                                          online: true,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 28),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: isDark
-                                          ? const Color(0xFF162230)
-                                          : Colors.white,
-                                      borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(
-                                        color: warmSage.withValues(alpha: 0.5),
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: cardShadow,
-                                          blurRadius: 30,
-                                          offset: Offset(0, 10),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Column(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 20,
-                                            vertical: 16,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color:
-                                                (isDark
-                                                        ? const Color(
-                                                            0xFF1A2634,
-                                                          )
-                                                        : const Color(
-                                                            0xFFFDFBF6,
-                                                          ))
-                                                    .withValues(alpha: 0.9),
-                                            borderRadius:
-                                                const BorderRadius.vertical(
-                                                  top: Radius.circular(24),
-                                                ),
-                                            border: Border(
-                                              bottom: BorderSide(
-                                                color: warmSage.withValues(
-                                                  alpha: 0.4,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              const Icon(
-                                                Icons.auto_awesome_rounded,
-                                                size: 20,
-                                                color: sage,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              const Expanded(
-                                                child: Text(
-                                                  'LATEST UPDATE',
-                                                  style: TextStyle(
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w800,
-                                                    letterSpacing: 1.8,
-                                                    color: sage,
-                                                  ),
-                                                ),
-                                              ),
-                                              Text(
-                                                '14m ago',
-                                                style: TextStyle(
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: mutedColor.withValues(
-                                                    alpha: 0.95,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Padding(
-                                          padding: const EdgeInsets.all(24),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                'Sarah shared a video: "The kids at the park today"',
-                                                style: TextStyle(
-                                                  fontSize: 28,
-                                                  height: 1.25,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: titleColor,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 18),
-                                              ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(18),
-                                                child: Stack(
-                                                  alignment: Alignment.center,
-                                                  children: [
-                                                    AspectRatio(
-                                                      aspectRatio: 16 / 9,
-                                                      child: Image.network(
-                                                        'https://lh3.googleusercontent.com/aida-public/AB6AXuDyhkP477-Rr6-5qYuTtQZBHMo9HUYoKHU5KWJomVskr7cMN0e6yZyjjzkJLrlaMoNULuZmFRBGfs3IridRGMAyA6GzbT4BOB5rtOgz2JCX2R-HmWLTO_9cB_KJ8T3gfTfMZ5q8e7o_1ZTv5f5mLqhfxyFWx2BSmxgA_v-A_v-oEH00fTD2aj4K6Sl7o2eDN97BuceCm09nBCmeyIk3Qb8aXLNabOt4gwA01wT1T3gE1ZETjgGiG0atev1uYLj1attVO5GmshJqdvA',
-                                                        fit: BoxFit.cover,
-                                                      ),
-                                                    ),
-                                                    Container(
-                                                      height: 56,
-                                                      width: 56,
-                                                      decoration: BoxDecoration(
-                                                        color: Colors.white
-                                                            .withValues(
-                                                              alpha: 0.9,
-                                                            ),
-                                                        shape: BoxShape.circle,
-                                                        boxShadow: const [
-                                                          BoxShadow(
-                                                            color: Color(
-                                                              0x220F172A,
-                                                            ),
-                                                            blurRadius: 16,
-                                                            offset: Offset(
-                                                              0,
-                                                              6,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      child: const Icon(
-                                                        Icons
-                                                            .play_arrow_rounded,
-                                                        size: 34,
-                                                        color: primary,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const SizedBox(height: 18),
-                                              SizedBox(
-                                                width: double.infinity,
-                                                child: FilledButton.tonal(
-                                                  onPressed: () {},
-                                                  style: FilledButton.styleFrom(
-                                                    backgroundColor: primary
-                                                        .withValues(alpha: 0.1),
-                                                    foregroundColor: primary,
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          vertical: 14,
-                                                        ),
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            14,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                  child: const Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Icon(
-                                                        Icons
-                                                            .chat_bubble_rounded,
-                                                        size: 18,
-                                                      ),
-                                                      SizedBox(width: 8),
-                                                      Text(
-                                                        'Send a Reaction',
-                                                        style: TextStyle(
-                                                          fontSize: 14,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 22),
-                                  const Row(
-                                    children: [
-                                      Expanded(
-                                        child: _FamilyActionButton(
-                                          filled: true,
-                                          icon: Icons.videocam_rounded,
-                                          label: 'Video Call',
-                                        ),
-                                      ),
-                                      SizedBox(width: 16),
-                                      Expanded(
-                                        child: _FamilyActionButton(
-                                          icon: Icons.mic_rounded,
-                                          label: 'Voice Message',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 28),
-                                  Text(
-                                    'RECENT HIGHLIGHTS',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1.8,
-                                      color: mutedColor,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  const _FamilyHighlightTile(
-                                    icon: Icons.draw_rounded,
-                                    iconBackground: Color(0xFFFFF1F2),
-                                    iconColor: Color(0xFFFB7185),
-                                    titleBold: 'Grandson Leo',
-                                    titleRest: ' sent a drawing',
-                                    subtitle: 'Yesterday at 4:30 PM',
                                   ),
                                   const SizedBox(height: 12),
-                                  const _FamilyHighlightTile(
-                                    icon: Icons.cake_rounded,
-                                    iconBackground: Color(0xFFFFFBEB),
-                                    iconColor: Color(0xFFF59E0B),
-                                    titleBold: 'Michael',
-                                    titleRest: ' updated the Family Calendar',
-                                    subtitle: '2 days ago',
+                                  _InsightCard(
+                                    icon: Icons.warning_rounded,
+                                    iconTint: amberSoft,
+                                    iconBackground: amberSoft.withValues(alpha: 0.16),
+                                    title: 'Low Activity Alert',
+                                    body:
+                                        'Margaret has been less active this morning. Consider a quick check-in.',
+                                    isDark: isDark,
                                   ),
-                                  const SizedBox(height: 24),
-                                  Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 24,
-                                      vertical: 24,
+                                  const SizedBox(height: 12),
+                                  _InsightCard(
+                                    icon: Icons.nightlight_round,
+                                    iconTint: blueMuted,
+                                    iconBackground: blueMuted.withValues(alpha: 0.16),
+                                    title: 'Sleep Quality',
+                                    body:
+                                        'Excellent sleep last night. 8 hours and 15 minutes of restful sleep recorded.',
+                                    isDark: isDark,
+                                  ),
+                                  const SizedBox(height: 30),
+                                  Text(
+                                    'Quick Actions',
+                                    style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w700,
+                                      color: titleColor,
                                     ),
-                                    decoration: BoxDecoration(
-                                      color: warmSage.withValues(alpha: 0.38),
-                                      borderRadius: BorderRadius.circular(24),
-                                      border: Border.all(
-                                        color: warmSage.withValues(alpha: 0.5),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  GridView.count(
+                                    crossAxisCount: 2,
+                                    childAspectRatio: 1.06,
+                                    mainAxisSpacing: 12,
+                                    crossAxisSpacing: 12,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    shrinkWrap: true,
+                                    children: [
+                                      _QuickActionCard(
+                                        icon: Icons.videocam_rounded,
+                                        label: 'Video Call',
+                                        onTap: () {
+                                          Navigator.of(context).push(
+                                            PresencePageRoute<void>(
+                                              child: const VideoCallScreen(
+                                                roomName:
+                                                    'presencekeeper-family-bridge',
+                                                displayName: 'Margaret Roberts',
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        isDark: isDark,
                                       ),
-                                    ),
-                                    child: Text(
-                                      '"Family is the compass that guides us; they are the inspiration to reach great heights, and our comfort when we occasionally falter."',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        height: 1.65,
-                                        fontWeight: FontWeight.w500,
-                                        fontStyle: FontStyle.italic,
-                                        color: isDark
-                                            ? const Color(0xFF94A6BA)
-                                            : const Color(0xFF64748B),
+                                      _QuickActionCard(
+                                        icon: Icons.chat_bubble_outline_rounded,
+                                        label: 'Messages',
+                                        onTap: () => _openMessages(context),
+                                        isDark: isDark,
                                       ),
-                                    ),
+                                      _QuickActionCard(
+                                        icon: Icons.photo_library_outlined,
+                                        label: 'Memories',
+                                        onTap: () => _openMemories(context),
+                                        isDark: isDark,
+                                      ),
+                                      _QuickActionCard(
+                                        icon: Icons.monitor_heart_outlined,
+                                        label: 'Health Report',
+                                        onTap: () =>
+                                            _openHealthAnalytics(context),
+                                        isDark: isDark,
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -456,60 +429,52 @@ class FamilyBridgeScreen extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    right: 24,
-                    bottom: 108,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {},
-                        customBorder: const CircleBorder(),
-                        child: Ink(
-                          height: 64,
-                          width: 64,
-                          decoration: BoxDecoration(
-                            color: sage,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isDark
-                                  ? const Color(0xFF162230)
-                                  : Colors.white,
-                              width: 4,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: isDark
-                                    ? const Color(0x40000000)
-                                    : const Color(0x33000000),
-                                blurRadius: 24,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 28,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                    right: 8,
+                    bottom: 86,
+                    child: GeminiAssistantLauncher(
+                      color: const Color(0xFF6B8E7B),
+                      label: 'Open Leo',
+                      onTap: () => _openGemini(context),
                     ),
                   ),
                   Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: PostLoginBottomNav(
-                      activeTab: PostLoginTab.family,
-                      activeColor: sage,
-                      backgroundColor: isDark
-                          ? const Color(0xF2162230)
-                          : const Color(0xF2FFFFFF),
-                      onHomeTap: () =>
-                          navigateToPostLoginTab(context, PostLoginTab.home),
-                      onHealthTap: () =>
-                          navigateToPostLoginTab(context, PostLoginTab.health),
-                      onMemoryTap: () =>
-                          navigateToPostLoginTab(context, PostLoginTab.memory),
+                    left: 16,
+                    right: 16,
+                    bottom: 14,
+                    child: _FamilyDashboardNav(
+                      backgroundColor: background.withValues(alpha: 0.9),
+                      titleColor: titleColor,
+                      onHomeTap: () {},
+                      onHealthTap: () => _openHealthAnalytics(context),
+                      onMemoriesTap: () => _openMemories(context),
+                      onMessagesTap: () => _openMessages(context),
+                      onCallTap: () {
+                        Navigator.of(context).push(
+                          PresencePageRoute<void>(
+                            child: const VideoCallScreen(
+                              roomName: 'presencekeeper-family-bridge',
+                              displayName: 'Margaret Roberts',
+                            ),
+                          ),
+                        );
+                      },
+                      onSettingsTap: () {
+                        showPresenceSidebar(
+                          context,
+                          activeTab: PostLoginTab.family,
+                          onHomeTap: () =>
+                              navigateToPostLoginTab(context, PostLoginTab.home),
+                          onHealthTap: () => _openHealthAnalytics(context),
+                          onMemoryTap: () => navigateToPostLoginTab(
+                            context,
+                            PostLoginTab.memory,
+                          ),
+                          onFamilyTap: () => navigateToPostLoginTab(
+                            context,
+                            PostLoginTab.family,
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -522,213 +487,55 @@ class FamilyBridgeScreen extends StatelessWidget {
   }
 }
 
-class _FamilyCircleButton extends StatelessWidget {
-  const _FamilyCircleButton({
+class _TopCircleButton extends StatelessWidget {
+  const _TopCircleButton({
     required this.icon,
     required this.iconColor,
     required this.onTap,
+    this.dotColor,
   });
 
   final IconData icon;
   final Color iconColor;
   final VoidCallback onTap;
+  final Color? dotColor;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
-        child: Ink(
-          height: 40,
-          width: 40,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isDark ? const Color(0xFF162230) : Colors.white,
-            border: Border.all(
-              color: isDark ? const Color(0xFF2C3A4B) : const Color(0xFFE9ECE6),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? const Color(0x22000000)
-                    : const Color(0x120F172A),
-                blurRadius: 10,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Icon(icon, size: 22, color: iconColor),
-        ),
-      ),
-    );
-  }
-}
-
-class _FamilyMemberAvatar extends StatelessWidget {
-  const _FamilyMemberAvatar({
-    required this.name,
-    required this.imageUrl,
-    this.online = false,
-    this.highlighted = false,
-  });
-
-  final String name;
-  final String imageUrl;
-  final bool online;
-  final bool highlighted;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Column(
-      children: [
-        SizedBox(
-          height: 82,
-          width: 82,
+        child: SizedBox(
+          height: 48,
+          width: 48,
           child: Stack(
-            children: [
-              Positioned.fill(
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: highlighted
-                          ? const Color(0xFF86A38E)
-                          : Colors.transparent,
-                      width: 2,
-                    ),
-                  ),
-                  child: ClipOval(
-                    child: Image.network(imageUrl, fit: BoxFit.cover),
-                  ),
-                ),
-              ),
-              if (online)
-                Positioned(
-                  right: 4,
-                  bottom: 4,
-                  child: Container(
-                    height: 16,
-                    width: 16,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF22C55E),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          name,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: isDark ? const Color(0xFFF1F5FB) : const Color(0xFF111827),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FamilyActionButton extends StatelessWidget {
-  const _FamilyActionButton({
-    required this.icon,
-    required this.label,
-    this.filled = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final bool filled;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final background = filled
-        ? const Color(0xFF86A38E)
-        : isDark
-        ? const Color(0xFF162230)
-        : Colors.white;
-    final foreground = filled
-        ? Colors.white
-        : isDark
-        ? const Color(0xFFF1F5FB)
-        : const Color(0xFF111827);
-    final iconBackground = filled
-        ? Colors.white.withValues(alpha: 0.2)
-        : isDark
-        ? const Color(0xFF1A2634)
-        : const Color(0xFFFDFBF6);
-    final iconColor = filled ? Colors.white : const Color(0xFF86A38E);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {},
-        borderRadius: BorderRadius.circular(24),
-        child: Ink(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(24),
-            border: filled
-                ? null
-                : Border.all(
-                    color: isDark
-                        ? const Color(0xFF2C3A4B)
-                        : const Color(0xFFE9ECE6),
-                  ),
-            boxShadow: filled
-                ? [
-                    BoxShadow(
-                      color: isDark
-                          ? const Color(0x40000000)
-                          : const Color(0x33000000),
-                      blurRadius: 18,
-                      offset: Offset(0, 10),
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: isDark
-                          ? const Color(0x22000000)
-                          : const Color(0x2686A38E),
-                      blurRadius: 30,
-                      offset: Offset(0, 10),
-                    ),
-                  ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+            alignment: Alignment.center,
             children: [
               Container(
                 height: 48,
                 width: 48,
                 decoration: BoxDecoration(
-                  color: iconBackground,
                   shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.72),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.82)),
                 ),
-                child: Icon(icon, size: 30, color: iconColor),
+                child: Icon(icon, size: 24, color: iconColor),
               ),
-              const SizedBox(height: 12),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
-                  color: foreground,
+              if (dotColor != null)
+                Positioned(
+                  top: 11,
+                  right: 11,
+                  child: Container(
+                    height: 8,
+                    width: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: dotColor,
+                    ),
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -737,93 +544,313 @@ class _FamilyActionButton extends StatelessWidget {
   }
 }
 
-class _FamilyHighlightTile extends StatelessWidget {
-  const _FamilyHighlightTile({
+class _InsightCard extends StatelessWidget {
+  const _InsightCard({
     required this.icon,
+    required this.iconTint,
     required this.iconBackground,
-    required this.iconColor,
-    required this.titleBold,
-    required this.titleRest,
-    required this.subtitle,
+    required this.title,
+    required this.body,
+    required this.isDark,
   });
 
   final IconData icon;
+  final Color iconTint;
   final Color iconBackground;
-  final Color iconColor;
-  final String titleBold;
-  final String titleRest;
-  final String subtitle;
+  final String title;
+  final String body;
+  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: (isDark ? const Color(0xFF162230) : Colors.white).withValues(
-          alpha: isDark ? 0.8 : 0.5,
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.white.withValues(alpha: isDark ? 0.08 : 0.66),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: (isDark ? const Color(0xFF2C3A4B) : const Color(0xFFE9ECE6))
-              .withValues(alpha: isDark ? 1 : 0.4),
+          color: Colors.white.withValues(alpha: isDark ? 0.08 : 0.88),
         ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D0F172A),
+            blurRadius: 16,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            height: 40,
-            width: 40,
+            height: 44,
+            width: 44,
             decoration: BoxDecoration(
-              color: iconBackground,
               shape: BoxShape.circle,
+              color: iconBackground,
             ),
-            child: Icon(icon, size: 22, color: iconColor),
+            child: Icon(icon, color: iconTint, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: titleBold,
-                        style: const TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      TextSpan(text: titleRest),
-                    ],
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.3,
-                      color: isDark
-                          ? const Color(0xFFF1F5FB)
-                          : const Color(0xFF334155),
-                    ),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: isDark
+                        ? const Color(0xFFF1F5FB)
+                        : const Color(0xFF2F3630),
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Text(
-                  subtitle,
+                  body,
                   style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                    height: 1.45,
                     color: isDark
-                        ? const Color(0xFF7F93AA)
-                        : const Color(0xFF94A3B8),
+                        ? const Color(0xFF9BAABB)
+                        : const Color(0xFF5E6976),
                   ),
                 ),
               ],
             ),
           ),
-          Icon(
-            Icons.chevron_right_rounded,
-            size: 22,
-            color: isDark ? const Color(0xFF607286) : const Color(0xFFCBD5E1),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
+  const _QuickActionCard({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    required this.isDark,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    const primary = Color(0xFF6B8E7B);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        child: Ink(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: isDark ? 0.08 : 0.66),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: isDark ? 0.08 : 0.88),
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0D0F172A),
+                blurRadius: 16,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                height: 52,
+                width: 52,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: primary.withValues(alpha: 0.12),
+                ),
+                child: Icon(icon, color: primary, size: 26),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? const Color(0xFFF1F5FB)
+                      : const Color(0xFF2F3630),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FamilyDashboardNav extends StatelessWidget {
+  const _FamilyDashboardNav({
+    required this.backgroundColor,
+    required this.titleColor,
+    required this.onHomeTap,
+    required this.onHealthTap,
+    required this.onMemoriesTap,
+    required this.onMessagesTap,
+    required this.onCallTap,
+    required this.onSettingsTap,
+  });
+
+  final Color backgroundColor;
+  final Color titleColor;
+  final VoidCallback onHomeTap;
+  final VoidCallback onHealthTap;
+  final VoidCallback onMemoriesTap;
+  final VoidCallback onMessagesTap;
+  final VoidCallback onCallTap;
+  final VoidCallback onSettingsTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x140F172A),
+                blurRadius: 20,
+                offset: Offset(0, -4),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _NavItem(
+                  icon: Icons.home_rounded,
+                  label: 'Home',
+                  active: true,
+                  activeColor: const Color(0xFF6B8E7B),
+                  inactiveColor: titleColor.withValues(alpha: 0.42),
+                  onTap: onHomeTap,
+                ),
+              ),
+              Expanded(
+                child: _NavItem(
+                  icon: Icons.monitor_heart_outlined,
+                  label: 'Health',
+                  active: false,
+                  activeColor: const Color(0xFF6B8E7B),
+                  inactiveColor: titleColor.withValues(alpha: 0.42),
+                  onTap: onHealthTap,
+                ),
+              ),
+              Expanded(
+                child: _NavItem(
+                  icon: Icons.photo_library_outlined,
+                  label: 'Memories',
+                  active: false,
+                  activeColor: const Color(0xFF6B8E7B),
+                  inactiveColor: titleColor.withValues(alpha: 0.42),
+                  onTap: onMemoriesTap,
+                ),
+              ),
+              Expanded(
+                child: _NavItem(
+                  icon: Icons.chat_bubble_outline_rounded,
+                  label: 'Messages',
+                  active: false,
+                  activeColor: const Color(0xFF6B8E7B),
+                  inactiveColor: titleColor.withValues(alpha: 0.42),
+                  onTap: onMessagesTap,
+                ),
+              ),
+              Expanded(
+                child: _NavItem(
+                  icon: Icons.call_outlined,
+                  label: 'Call',
+                  active: false,
+                  activeColor: const Color(0xFF6B8E7B),
+                  inactiveColor: titleColor.withValues(alpha: 0.42),
+                  onTap: onCallTap,
+                ),
+              ),
+              Expanded(
+                child: _NavItem(
+                  icon: Icons.settings_outlined,
+                  label: 'Settings',
+                  active: false,
+                  activeColor: const Color(0xFF6B8E7B),
+                  inactiveColor: titleColor.withValues(alpha: 0.42),
+                  onTap: onSettingsTap,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.activeColor,
+    required this.inactiveColor,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool active;
+  final Color activeColor;
+  final Color inactiveColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? activeColor : inactiveColor;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 24, color: color),
+              const SizedBox(height: 4),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../navigation/presence_page_route.dart';
 import '../screens/create_account_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/welcome_screen.dart';
@@ -12,13 +14,13 @@ class WelcomeFlow extends StatelessWidget {
       body: WelcomeScreen(
         onGetStarted: () {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const CreateAccountScreen()),
+            PresencePageRoute<void>(child: const CreateAccountScreen()),
           );
         },
         onLogin: () {
           Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => LoginScreen(onBack: () => Navigator.of(context).pop()),
+            PresencePageRoute<void>(
+              child: LoginScreen(onBack: () => Navigator.of(context).pop()),
             ),
           );
         },

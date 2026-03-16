@@ -1,4 +1,4 @@
-package com.example.presencekeeper
+package com.presencekeeper.stackone
 
 import io.flutter.embedding.android.FlutterActivity
 

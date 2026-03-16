@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../navigation/post_login_navigation.dart';
+import '../widgets/gemini_assistant_launcher.dart';
 import '../widgets/post_login_bottom_nav.dart';
 import '../widgets/presence_sidebar.dart';
 
@@ -378,34 +379,13 @@ class MemoryVaultScreen extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    right: 24,
-                    bottom: 108,
-                    child: Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: () {},
-                        customBorder: const CircleBorder(),
-                        child: Ink(
-                          height: 64,
-                          width: 64,
-                          decoration: const BoxDecoration(
-                            color: sage,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x2A000000),
-                                blurRadius: 20,
-                                offset: Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.mic_none_rounded,
-                            size: 30,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
+                    right: 8,
+                    bottom: 86,
+                    child: GeminiAssistantLauncher(
+                      color: sage,
+                      label: 'Open Gemini',
+                      onTap: () =>
+                          navigateToPostLoginTab(context, PostLoginTab.home),
                     ),
                   ),
                   Positioned(

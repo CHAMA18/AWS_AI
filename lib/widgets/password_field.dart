@@ -8,7 +8,7 @@ class PasswordField extends StatelessWidget {
   Widget build(BuildContext context) {
     return const LabeledField(
       label: 'Password',
-      hintText: '••••••••',
+      hintText: '********',
       icon: Icons.lock,
     );
   }

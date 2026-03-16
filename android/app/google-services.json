@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "502336559358",
+    "project_id": "fank-ca0e3",
+    "storage_bucket": "fank-ca0e3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:502336559358:android:641c0ad4591baa33362daf",
+        "android_client_info": {
+          "package_name": "com.presencekeeper.stackone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7XJkQk0PJPMia-SHovPzcqqK4QNOM5Pk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

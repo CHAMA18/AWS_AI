@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'presence_page_route.dart';
 import '../screens/family_bridge_screen.dart';
 import '../screens/health_overview_screen.dart';
 import '../screens/memory_vault_screen.dart';
@@ -21,6 +22,6 @@ Widget buildPostLoginScreen(PostLoginTab tab) {
 
 void navigateToPostLoginTab(BuildContext context, PostLoginTab tab) {
   Navigator.of(context).pushReplacement(
-    MaterialPageRoute(builder: (_) => buildPostLoginScreen(tab)),
+    PresencePageRoute<void>(child: buildPostLoginScreen(tab)),
   );
 }

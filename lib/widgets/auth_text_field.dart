@@ -6,6 +6,7 @@ class AuthTextField extends StatefulWidget {
     this.label = '',
     required this.hintText,
     required this.icon,
+    this.controller,
     this.labelStyle,
     this.textStyle,
     this.hintStyle,
@@ -14,6 +15,8 @@ class AuthTextField extends StatefulWidget {
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.obscureText = false,
+    this.enabled = true,
+    this.onSubmitted,
     this.height = 84,
     this.radius = 28,
     this.labelSpacing = 12,
@@ -29,6 +32,7 @@ class AuthTextField extends StatefulWidget {
   final String label;
   final String hintText;
   final IconData icon;
+  final TextEditingController? controller;
   final TextStyle? labelStyle;
   final TextStyle? textStyle;
   final TextStyle? hintStyle;
@@ -37,6 +41,8 @@ class AuthTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final TextCapitalization textCapitalization;
   final bool obscureText;
+  final bool enabled;
+  final ValueChanged<String>? onSubmitted;
   final double height;
   final double radius;
   final double labelSpacing;
@@ -255,16 +261,19 @@ class _AuthTextFieldState extends State<AuthTextField> {
                             ),
                           ),
                           child: TextField(
+                            controller: widget.controller,
                             focusNode: _focusNode,
                             keyboardType: widget.keyboardType,
                             textInputAction: widget.textInputAction,
                             autofillHints: widget.autofillHints,
                             textCapitalization: widget.textCapitalization,
                             obscureText: _obscured,
-                            obscuringCharacter: '•',
+                            enabled: widget.enabled,
+                            obscuringCharacter: '*',
                             cursorColor: widget.focusTint,
                             textAlignVertical: TextAlignVertical.center,
                             style: textStyle,
+                            onSubmitted: widget.onSubmitted,
                             decoration: InputDecoration(
                               filled: false,
                               fillColor: Colors.transparent,

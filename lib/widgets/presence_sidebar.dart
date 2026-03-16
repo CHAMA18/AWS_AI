@@ -2,8 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../flows/welcome_flow.dart';
+import '../navigation/presence_page_route.dart';
 import 'post_login_bottom_nav.dart';
 import '../theme/app_theme_controller.dart';
+
+bool _quickControlsExpanded = true;
 
 Future<void> showPresenceSidebar(
   BuildContext context, {
@@ -170,11 +174,12 @@ class _PresenceSidebarPanel extends StatefulWidget {
 class _PresenceSidebarPanelState extends State<_PresenceSidebarPanel>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pulseController;
-  bool _utilitiesExpanded = true;
+  late bool _utilitiesExpanded;
 
   @override
   void initState() {
     super.initState();
+    _utilitiesExpanded = _quickControlsExpanded;
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
@@ -205,6 +210,7 @@ class _PresenceSidebarPanelState extends State<_PresenceSidebarPanel>
   void _toggleUtilitiesExpanded() {
     setState(() {
       _utilitiesExpanded = !_utilitiesExpanded;
+      _quickControlsExpanded = _utilitiesExpanded;
     });
   }
 
@@ -271,6 +277,17 @@ class _PresenceSidebarPanelState extends State<_PresenceSidebarPanel>
         );
       },
     );
+  }
+
+  void _logOut() {
+    final rootNavigator = Navigator.of(widget.hostContext, rootNavigator: true);
+    Navigator.of(context).pop();
+    Future.microtask(() {
+      rootNavigator.pushAndRemoveUntil(
+        PresencePageRoute<void>(child: const WelcomeFlow()),
+        (route) => false,
+      );
+    });
   }
 
   @override
@@ -503,6 +520,14 @@ class _PresenceSidebarPanelState extends State<_PresenceSidebarPanel>
                                       ),
                                       const SizedBox(height: 14),
                                       _SidebarUtilityTile(
+                                        icon: Icons.logout_rounded,
+                                        label: 'Log Out',
+                                        palette: palette,
+                                        showChevron: false,
+                                        onTap: _logOut,
+                                      ),
+                                      const SizedBox(height: 14),
+                                      _SidebarUtilityTile(
                                         icon: Icons.delete_outline_rounded,
                                         label: 'Delete Account',
                                         palette: palette,
@@ -591,7 +616,7 @@ class _PresenceSidebarPanelState extends State<_PresenceSidebarPanel>
                           ),
                           const SizedBox(height: 20),
                           Text(
-                            'Powered by PresenceKeeper AI • v2.4.0',
+                            'Powered by PresenceKeeper AI - v2.4.0',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 11,

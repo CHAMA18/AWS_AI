@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../navigation/post_login_navigation.dart';
+import '../widgets/gemini_assistant_launcher.dart';
 import '../widgets/post_login_bottom_nav.dart';
 import '../widgets/presence_sidebar.dart';
 
@@ -195,6 +196,16 @@ class _HealthOverviewScreenState extends State<HealthOverviewScreen>
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 8,
+                    bottom: 86,
+                    child: GeminiAssistantLauncher(
+                      color: const Color(0xFF8BA88E),
+                      label: 'Open Gemini',
+                      onTap: () =>
+                          navigateToPostLoginTab(context, PostLoginTab.home),
                     ),
                   ),
                   Positioned(

@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>PresenceKeeper uses the microphone to listen to spoken check-in responses.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>PresenceKeeper uses speech recognition to convert spoken check-in responses into text.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
